@@ -17,10 +17,12 @@ class Model:
     def evaluate(self):
         pass
 
-    def set_sheet_value(self, sheet_name: str, range_a1: str, value):
+    def set_sheet_value(self, range_a1: str, value):
+        sheet_name, range_a1 = range_a1.split("!")
         sheet = libreoffice.get_sheet_by_name(self.doc, sheet_name)
         libreoffice.set_sheet_value(sheet, range_a1, value)
 
-    def get_sheet_values(self, sheet_name: str, range_a1: str):
+    def get_sheet_values(self, range_a1: str):
+        sheet_name, range_a1 = range_a1.split("!")
         sheet = libreoffice.get_sheet_by_name(self.doc, sheet_name)
         return libreoffice.get_sheet_values(sheet, range_a1)

@@ -3,29 +3,28 @@ from dataclasses import dataclass, field
 from dataclasses_json import dataclass_json
 import tomllib
 
-from carl.distribution import get_dist_by_str, Distribution
+from carl.distribution import Distribution
 
 @dataclass_json
 @dataclass
 class Assumption:
     name: str
-    sheet: str
     range: str
     distribution: Distribution
     
     @classmethod
     def from_data(cls, data):
         d = data["distribution"]
-        d_class = get_dist_by_str(d["name"])
+        dist = Distribution(d["name"], d["kwargs"])
         d.pop("name")
-        data["distribution"] = d_class(**d)
+        d.pop("kwargs")
+        data["distribution"] = dist
         return cls(**data)
 
 @dataclass_json
 @dataclass
 class Output:
     name: str
-    sheet: str
     range: str
 
     @classmethod

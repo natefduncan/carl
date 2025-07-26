@@ -30,13 +30,13 @@ class Simulation:
             # Assumptions
             for a in self.config.assumptions:
                 new_value = a.distribution.sample(rng)
-                self.model.set_sheet_value(a.sheet, a.range, new_value)
+                self.model.set_sheet_value(a.range, new_value)
                 iteration.assumptions[a.name] = new_value
 
             self.model.evaluate()
 
             # Outputs
             for o in self.config.outputs:
-                values = self.model.get_sheet_values(o.sheet, o.range)
+                values = self.model.get_sheet_values(o.range)
                 iteration.outputs[o.name] = values
             self.results.append(iteration)
