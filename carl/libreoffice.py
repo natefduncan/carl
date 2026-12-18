@@ -16,6 +16,12 @@ os.environ["UNO_PATH"] = f"{LIBREOFFICE_PATH}/program"
 os.environ["LD_LIBRARY_PATH"] = f"{LIBREOFFICE_PATH}/program:{LIBREOFFICE_PATH}/ure/lib"
 os.environ["PYTHONPATH"] = f"{LIBREOFFICE_PATH}/program/:{os.environ.get('PYTHONPATH')}"
 
+# LibreOffice's uno.py replaces builtins.__import__ with a hook that re-raises a missing
+# module as a plain ImportError rather than ModuleNotFoundError. Libraries that probe for
+# optional modules with `except ModuleNotFoundError` (e.g. tqdm >= 4.69) then crash, so
+# import them before uno installs its hook.
+import tqdm  # noqa: F401
+
 import uno
 
 from ooodev.loader import Lo
