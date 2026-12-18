@@ -4,7 +4,6 @@ import csv
 import sys
 
 from carl.config import Config
-from carl.model import Model
 from carl.simulation import Simulation
 
 @click.group
@@ -34,13 +33,17 @@ def dict_to_rows(results):
 @click.option("-c", "--config-path", default="default.toml")
 @click.option("-n", "--nreps", default=1000)
 @click.option("-f", "--output-format", default="json", help="json,csv")
+@click.option("-j", "--jobs", default=1, help="worker processes, each with its own LibreOffice")
+@click.option("-s", "--seed", type=int, default=None, help="random seed, for reproducible runs")
 @cli.command
-def simulate(model_path, config_path, nreps, output_format):
-    model = Model(model_path)
-    model.load()
+def simulate(model_path, config_path, nreps, output_format, jobs, seed):
     config = Config.from_path(config_path)
-    sim = Simulation(model, config, nreps)
-    sim.run()
+    sim = Simulation(model_path, config, nreps, seed=seed, jobs=jobs)
+    try:
+        sim.run()
+    except KeyboardInterrupt:
+        click.echo("Interrupted.", err=True)
+        sys.exit(130)
     results = sim.to_dict()["results"]
     if output_format == "json":
         click.echo(json.dumps(results))

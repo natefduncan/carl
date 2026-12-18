@@ -60,7 +60,14 @@ carl simulate [OPTIONS] MODEL_PATH
   -c, --config-path TEXT     config file (default: default.toml)
   -n, --nreps INTEGER        iterations to run (default: 1000)
   -f, --output-format TEXT   json or csv (default: json)
+  -j, --jobs INTEGER         worker processes, each with its own LibreOffice (default: 1)
+  -s, --seed INTEGER         random seed, for reproducible runs
 ```
+
+With `-j`, iterations are split across worker processes, each running a private
+LibreOffice instance on its own copy of the model. Startup costs a second or two per
+worker, so it pays off on longer runs. A seeded run gives identical results for any
+number of jobs.
 
 Run the example simulation:
 

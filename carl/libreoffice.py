@@ -1,4 +1,5 @@
 import os
+import socket
 import sys
 from dotenv import load_dotenv
 from typing import Any
@@ -26,10 +27,30 @@ import uno
 
 from ooodev.loader import Lo
 from ooodev.calc import CalcDoc
+from ooodev.conn.cache import Cache
 
 def connect_socket():
     options = Lo.Options(log_level=0)
     Lo.load_office(Lo.ConnectSocket(), opt=options)
+
+def _free_port() -> int:
+    with socket.socket() as s:
+        s.bind(("localhost", 0))
+        return s.getsockname()[1]
+
+def connect_isolated(working_dir: str):
+    """Start a private office instance: a fresh profile under working_dir and its own
+    port, so several can run at once without handing work to each other. (A pipe
+    connection would avoid picking a port, but LibreOffice leaves its pipe files in
+    /tmp on every run.) The caller deletes working_dir after close; ooodev only cleans
+    it up in __del__, which doesn't run reliably at process exit."""
+    options = Lo.Options(log_level=0)
+    cache = Cache(use_cache=True, profile_path="", working_dir=working_dir)
+    Lo.load_office(Lo.ConnectSocket(port=_free_port()), cache_obj=cache, opt=options)
+
+def office_pid() -> int | None:
+    """PID of the office process this process started, if any."""
+    return Lo.bridge_connector.get_soffice_pid()
 
 def open_doc(path: str) -> CalcDoc:
     doc = CalcDoc.open_doc(path, visible=False)
@@ -40,7 +61,9 @@ def open_doc(path: str) -> CalcDoc:
 def calculate(doc: CalcDoc):
     doc.component.calculate()
 
-def close_socket():
+def close(doc: CalcDoc):
+    # Close the document first so LibreOffice removes its lock file.
+    doc.close_doc()
     Lo.close_office()
 
 def get_range(doc: CalcDoc, sheet_name: str, range_a1: str) -> Any:
@@ -65,5 +88,5 @@ def set_cell_value(cell: Any, value):
 if __name__=="__main__":
     connect_socket()
     doc = open_doc("test.ods")
-    close_socket()
+    close(doc)
 
